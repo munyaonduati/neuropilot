@@ -2,6 +2,7 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
+
 class NeuropilotModel(nn.Module):
     def __init__(self, num_commands=50, input_size=4, hidden_size=128):
         super().__init__()
@@ -34,17 +35,26 @@ class NeuropilotModel(nn.Module):
             'confidence': confidence
         }
 
+
 def create_model(num_commands=50, input_size=4):
     """Factory function to create model"""
     return NeuropilotModel(num_commands=num_commands, input_size=input_size)
+
 
 def load_pretrained_model(model_path, num_commands=50, input_size=4):
     """Load a pretrained model"""
     model = create_model(num_commands, input_size)
     try:
-        model.load_state_dict(torch.load(model_path, map_location=torch.device('cpu')))
+        # PyTorch 2.6 fix: explicitly disable weights_only to load full model state
+        state_dict = torch.load(
+            model_path,
+            map_location=torch.device('cpu'),
+            weights_only=False  # Required for older saved models
+        )
+        model.load_state_dict(state_dict)
         model.eval()
+        print(f"✅ Model loaded successfully from {model_path}")
         return model
     except Exception as e:
-        print(f"Error loading pretrained model: {e}")
+        print(f"❌ Error loading pretrained model: {e}")
         return model

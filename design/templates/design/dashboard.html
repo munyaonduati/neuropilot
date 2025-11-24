@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Create New Project - Neuropilot</title>
+    <title>Dashboard - Neuropilot</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
@@ -29,7 +29,6 @@
             min-height: 100vh;
         }
         
-        /* Card styling */
         .dashboard-card {
             background: white;
             border-radius: 16px;
@@ -42,50 +41,6 @@
             box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
         }
         
-        /* Form styling */
-        .form-group {
-            margin-bottom: 1.5rem;
-        }
-        
-        .form-label {
-            display: block;
-            margin-bottom: 0.5rem;
-            font-weight: 500;
-            color: #374151;
-        }
-        
-        .form-input {
-            width: 100%;
-            padding: 0.75rem 1rem;
-            border: 2px solid #e5e7eb;
-            border-radius: 8px;
-            font-size: 1rem;
-            transition: all 0.2s;
-        }
-        
-        .form-input:focus {
-            outline: none;
-            border-color: var(--primary);
-            box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.1);
-        }
-        
-        .form-select {
-            width: 100%;
-            padding: 0.75rem 1rem;
-            border: 2px solid #e5e7eb;
-            border-radius: 8px;
-            font-size: 1rem;
-            background: white;
-            cursor: pointer;
-        }
-        
-        .form-select:focus {
-            outline: none;
-            border-color: var(--primary);
-            box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.1);
-        }
-        
-        /* Button styling */
         .btn {
             display: inline-flex;
             align-items: center;
@@ -98,6 +53,7 @@
             cursor: pointer;
             border: none;
             font-size: 1rem;
+            text-decoration: none;
         }
         
         .btn-primary {
@@ -131,49 +87,6 @@
             color: var(--primary);
         }
         
-        /* Template cards */
-        .template-card {
-            border: 2px solid #e5e7eb;
-            border-radius: 12px;
-            padding: 1.5rem;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            background: white;
-        }
-        
-        .template-card:hover {
-            border-color: var(--primary);
-            transform: translateY(-5px);
-            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
-        }
-        
-        .template-card.selected {
-            border-color: var(--primary);
-            background: linear-gradient(135deg, #4361ee11 0%, #3f37c911 100%);
-        }
-        
-        /* AI Assistant */
-        .ai-assistant {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            border-radius: 12px;
-            padding: 1.5rem;
-        }
-        
-        .ai-suggestion {
-            background: rgba(255, 255, 255, 0.1);
-            border-radius: 8px;
-            padding: 1rem;
-            margin: 0.5rem 0;
-            cursor: pointer;
-            transition: all 0.2s;
-        }
-        
-        .ai-suggestion:hover {
-            background: rgba(255, 255, 255, 0.2);
-        }
-        
-        /* Animation for cards */
         @keyframes fadeInUp {
             from {
                 opacity: 0;
@@ -188,55 +101,27 @@
         .fade-in-up {
             animation: fadeInUp 0.5s ease-out;
         }
-        
-        /* Progress steps */
-        .progress-step {
-            display: flex;
+
+        .profile-status-badge {
+            display: inline-flex;
             align-items: center;
             gap: 0.5rem;
-            padding: 0.75rem 1rem;
-            border-radius: 8px;
-            margin-bottom: 0.5rem;
-            transition: all 0.2s;
-        }
-        
-        .progress-step.active {
-            background: rgba(67, 97, 238, 0.1);
-            color: var(--primary);
+            padding: 0.5rem 1rem;
+            border-radius: 9999px;
+            font-size: 0.875rem;
             font-weight: 500;
         }
-        
-        .progress-step.completed {
-            color: #10b981;
+
+        .profile-status-complete {
+            background: #d1fae5;
+            color: #065f46;
         }
-        
-        .step-number {
-            width: 2rem;
-            height: 2rem;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-weight: 600;
-            font-size: 0.875rem;
+
+        .profile-status-incomplete {
+            background: #fed7aa;
+            color: #92400e;
         }
-        
-        .progress-step.active .step-number {
-            background: var(--primary);
-            color: white;
-        }
-        
-        .progress-step.completed .step-number {
-            background: #10b981;
-            color: white;
-        }
-        
-        .progress-step:not(.active):not(.completed) .step-number {
-            background: #e5e7eb;
-            color: #6b7280;
-        }
-        
-        /* Mobile menu */
+
         .mobile-menu {
             display: none;
             position: absolute;
@@ -252,40 +137,6 @@
         
         .mobile-menu.open {
             display: block;
-        }
-        
-        /* Focus indicators for accessibility */
-        button:focus, a:focus, input:focus, select:focus {
-            outline: 2px solid var(--primary);
-            outline-offset: 2px;
-        }
-        
-        /* Responsive adjustments */
-        @media (max-width: 768px) {
-            .container {
-                padding-left: 1rem;
-                padding-right: 1rem;
-            }
-            
-            .welcome-section {
-                text-align: center;
-            }
-            
-            .user-avatar {
-                margin: 0 auto;
-            }
-            
-            .create-grid {
-                grid-template-columns: 1fr;
-            }
-            
-            .navbar-links {
-                display: none;
-            }
-            
-            .mobile-menu-btn {
-                display: block;
-            }
         }
     </style>
 </head>
@@ -306,54 +157,21 @@
                 </div>
                 
                 <div class="flex items-center gap-4">
-                    <!-- Desktop Navigation -->
-                    <div class="navbar-links hidden md:flex items-center gap-6">
-                        <a href="{% url 'dashboard' %}" class="text-white hover:text-purple-200 transition-colors font-medium">Dashboard</a>
-                        <a href="#" class="text-white hover:text-purple-200 transition-colors font-medium">Projects</a>
-                        <a href="#" class="text-white hover:text-purple-200 transition-colors font-medium">Templates</a>
-                        
-                        <!-- User Info and Logout - Desktop -->
-                        <div class="flex items-center gap-3 pl-4 border-l border-white/20">
-                            <div class="flex items-center gap-2">
-                                <div class="w-8 h-8 rounded-full bg-gradient-to-br from-purple-500 to-indigo-600 flex items-center justify-center text-white text-sm font-bold">
-                                    {{ user.first_name.0|default:user.username.0|upper }}
-                                </div>
-                                <span class="text-white font-medium hidden lg:inline">{{ user.first_name|default:user.username }}</span>
+                    <div class="hidden md:flex items-center gap-3 pl-4 border-l border-white/20">
+                        <div class="flex items-center gap-2">
+                            <div class="w-8 h-8 rounded-full bg-gradient-to-br from-purple-500 to-indigo-600 flex items-center justify-center text-white text-sm font-bold">
+                                {{ user.first_name.0|default:user.username.0|upper }}
                             </div>
-                            <a href="{% url 'logout' %}" class="btn btn-secondary px-4 py-2 text-sm">
-                                <i class="fas fa-sign-out-alt mr-1"></i> Logout
-                            </a>
+                            <span class="text-white font-medium hidden lg:inline">{{ user.first_name|default:user.username }}</span>
                         </div>
+                        <a href="{% url 'logout' %}" class="btn btn-secondary px-4 py-2 text-sm">
+                            <i class="fas fa-sign-out-alt mr-1"></i> Logout
+                        </a>
                     </div>
                     
-                    <!-- Mobile Menu Button -->
                     <button class="mobile-menu-btn md:hidden text-white p-2 rounded-lg bg-white/10 hover:bg-white/20 transition-colors">
                         <i class="fas fa-bars"></i>
                     </button>
-                </div>
-            </div>
-        </div>
-        
-        <!-- Mobile Menu -->
-        <div class="mobile-menu md:hidden">
-            <div class="flex flex-col gap-3">
-                <a href="{% url 'dashboard' %}" class="text-gray-700 hover:text-purple-600 transition-colors font-medium py-2">Dashboard</a>
-                <a href="#" class="text-gray-700 hover:text-purple-600 transition-colors font-medium py-2">Projects</a>
-                <a href="#" class="text-gray-700 hover:text-purple-600 transition-colors font-medium py-2">Templates</a>
-                
-                <div class="border-t border-gray-200 pt-3 mt-2">
-                    <div class="flex items-center gap-3 mb-3">
-                        <div class="w-8 h-8 rounded-full bg-gradient-to-br from-purple-500 to-indigo-600 flex items-center justify-center text-white text-sm font-bold">
-                            {{ user.first_name.0|default:user.username.0|upper }}
-                        </div>
-                        <div>
-                            <div class="font-medium text-gray-800">{{ user.first_name|default:user.username }}</div>
-                            <div class="text-sm text-gray-500">{{ user.email }}</div>
-                        </div>
-                    </div>
-                    <a href="{% url 'logout' %}" class="btn btn-primary w-full justify-center">
-                        <i class="fas fa-sign-out-alt mr-1"></i> Logout
-                    </a>
                 </div>
             </div>
         </div>
@@ -361,243 +179,239 @@
 
     <!-- Main Content -->
     <div class="container mx-auto px-4 py-8">
-        <!-- Header Section -->
+        <!-- Welcome Section -->
         <div class="dashboard-card p-6 md:p-8 mb-8 fade-in-up">
             <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
                 <div>
-                    <h1 class="text-3xl md:text-4xl font-bold text-gray-800 mb-2">Create New Project</h1>
-                    <p class="text-gray-600 text-lg">Start your next accessible design project with Neuropilot's AI assistance</p>
+                    <h1 class="text-3xl md:text-4xl font-bold text-gray-800 mb-2">Welcome back, {{ user.first_name|default:user.username }}!</h1>
+                    <p class="text-gray-600 text-lg">Ready to create accessible designs with AI-powered assistance?</p>
                 </div>
                 <div class="flex items-center gap-3">
-                    <a href="{% url 'dashboard' %}" class="btn btn-outline">
-                        <i class="fas fa-arrow-left mr-2"></i> Back to Dashboard
+                    <a href="{% url 'design_editor' %}?new=true" class="btn btn-primary">
+                        <i class="fas fa-plus-circle mr-2"></i> New Project
                     </a>
                 </div>
             </div>
         </div>
 
-        <!-- Progress Steps -->
-        <div class="dashboard-card p-6 mb-8 fade-in-up" style="animation-delay: 0.1s;">
-            <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
-                <div class="progress-step active">
-                    <div class="step-number">1</div>
-                    <span>Project Details</span>
+        <!-- Cognitive Profile Status Card - NEW -->
+        <div class="dashboard-card p-6 md:p-8 mb-8 fade-in-up" style="animation-delay: 0.1s;">
+            <div class="flex items-start gap-4">
+                <div class="flex-shrink-0">
+                    <div class="w-16 h-16 rounded-full bg-gradient-to-br from-purple-500 to-indigo-600 flex items-center justify-center">
+                        <i class="fas fa-brain text-white text-2xl"></i>
+                    </div>
                 </div>
-                <div class="progress-step">
-                    <div class="step-number">2</div>
-                    <span>Choose Template</span>
-                </div>
-                <div class="progress-step">
-                    <div class="step-number">3</div>
-                    <span>Accessibility Settings</span>
-                </div>
-                <div class="progress-step">
-                    <div class="step-number">4</div>
-                    <span>Review & Create</span>
+                <div class="flex-1">
+                    <div class="flex items-center gap-3 mb-2">
+                        <h2 class="text-2xl font-bold text-gray-800">Cognitive Profile</h2>
+                        {% if has_profile %}
+                            <span class="profile-status-badge profile-status-complete">
+                                <i class="fas fa-check-circle"></i>
+                                Completed
+                            </span>
+                        {% else %}
+                            <span class="profile-status-badge profile-status-incomplete">
+                                <i class="fas fa-exclamation-circle"></i>
+                                Not Completed
+                            </span>
+                        {% endif %}
+                    </div>
+                    
+                    {% if has_profile %}
+                        <p class="text-gray-600 mb-4">
+                            Your cognitive profile has been set up. The Neuropilot AI is personalized to your needs: 
+                            <strong>{{ profile.disability_type|title }}</strong> ({{ profile.severity }})
+                        </p>
+                        <div class="flex flex-wrap gap-3">
+                            <a href="{% url 'assessment_form' %}" class="btn btn-outline">
+                                <i class="fas fa-edit mr-2"></i> Update Profile
+                            </a>
+                            <a href="{% url 'view_profile' %}" class="btn btn-outline">
+                                <i class="fas fa-eye mr-2"></i> View Details
+                            </a>
+                        </div>
+                    {% else %}
+                        <p class="text-gray-600 mb-4">
+                            Complete your cognitive profile assessment to get personalized AI assistance tailored to your specific needs (ADHD, Dyslexia, etc.)
+                        </p>
+                        <a href="{% url 'assessment_form' %}" class="btn btn-primary">
+                            <i class="fas fa-clipboard-check mr-2"></i> Complete Assessment (3 minutes)
+                        </a>
+                    {% endif %}
                 </div>
             </div>
         </div>
 
-        <div class="grid lg:grid-cols-3 gap-8 create-grid">
-            <!-- Main Form -->
-            <div class="lg:col-span-2 space-y-8">
-                <!-- Project Details Card -->
-                <div class="dashboard-card p-6 md:p-8 fade-in-up" style="animation-delay: 0.2s;">
-                    <h2 class="text-2xl font-bold text-gray-800 mb-6 flex items-center gap-2">
-                        <i class="fas fa-file-alt text-purple-600"></i>
-                        Project Details
-                    </h2>
-                    
-                    <div class="space-y-6">
-                        <div class="form-group">
-                            <label class="form-label">Project Name *</label>
-                            <input type="text" class="form-input" placeholder="Enter project name" id="projectName">
-                            <p class="text-sm text-gray-500 mt-1">Choose a descriptive name for your project</p>
-                        </div>
-                        
-                        <div class="form-group">
-                            <label class="form-label">Description</label>
-                            <textarea class="form-input" rows="3" placeholder="Describe your project..." id="projectDescription"></textarea>
-                            <p class="text-sm text-gray-500 mt-1">Briefly describe what you're creating</p>
-                        </div>
-                        
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                            <div class="form-group">
-                                <label class="form-label">Project Type *</label>
-                                <select class="form-select" id="projectType">
-                                    <option value="">Select project type</option>
-                                    <option value="web-design">Web Design</option>
-                                    <option value="mobile-app">Mobile App</option>
-                                    <option value="print-design">Print Design</option>
-                                    <option value="brand-identity">Brand Identity</option>
-                                    <option value="social-media">Social Media Graphics</option>
-                                    <option value="presentation">Presentation</option>
-                                    <option value="other">Other</option>
-                                </select>
-                            </div>
-                            
-                            <div class="form-group">
-                                <label class="form-label">Canvas Size</label>
-                                <select class="form-select" id="canvasSize">
-                                    <option value="custom">Custom</option>
-                                    <option value="desktop">Desktop (1920x1080)</option>
-                                    <option value="tablet">Tablet (1024x768)</option>
-                                    <option value="mobile">Mobile (375x667)</option>
-                                    <option value="social-instagram">Instagram Post (1080x1080)</option>
-                                    <option value="social-facebook">Facebook Cover (1200x630)</option>
-                                </select>
-                            </div>
-                        </div>
-                        
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6" id="customCanvasSize" style="display: none;">
-                            <div class="form-group">
-                                <label class="form-label">Width (px)</label>
-                                <input type="number" class="form-input" placeholder="1920" id="canvasWidth">
-                            </div>
-                            <div class="form-group">
-                                <label class="form-label">Height (px)</label>
-                                <input type="number" class="form-input" placeholder="1080" id="canvasHeight">
-                            </div>
-                        </div>
+        <!-- Quick Stats -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+            <div class="dashboard-card p-6 fade-in-up" style="animation-delay: 0.2s;">
+                <div class="flex items-center gap-4">
+                    <div class="w-12 h-12 rounded-lg bg-blue-100 flex items-center justify-center">
+                        <i class="fas fa-folder text-blue-600 text-xl"></i>
                     </div>
-                </div>
-
-                <!-- Template Selection Card -->
-                <div class="dashboard-card p-6 md:p-8 fade-in-up" style="animation-delay: 0.3s;">
-                    <h2 class="text-2xl font-bold text-gray-800 mb-6 flex items-center gap-2">
-                        <i class="fas fa-palette text-purple-600"></i>
-                        Choose Template
-                    </h2>
-                    
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <!-- Template 1 -->
-                        <div class="template-card" onclick="selectTemplate(this, 'blank')">
-                            <div class="bg-gradient-to-br from-gray-100 to-gray-200 rounded-lg h-32 mb-4 flex items-center justify-center">
-                                <i class="fas fa-file text-gray-400 text-4xl"></i>
-                            </div>
-                            <h3 class="font-semibold text-gray-800 mb-2">Blank Canvas</h3>
-                            <p class="text-sm text-gray-600">Start from scratch with complete creative freedom</p>
-                            <div class="mt-3 flex items-center gap-2 text-sm text-green-600">
-                                <i class="fas fa-check-circle"></i>
-                                <span>Fully accessible</span>
-                            </div>
-                        </div>
-                        
-                        <!-- Template 2 -->
-                        <div class="template-card" onclick="selectTemplate(this, 'web-design')">
-                            <div class="bg-gradient-to-br from-blue-100 to-blue-200 rounded-lg h-32 mb-4 flex items-center justify-center">
-                                <i class="fas fa-desktop text-blue-400 text-4xl"></i>
-                            </div>
-                            <h3 class="font-semibold text-gray-800 mb-2">Web Design Template</h3>
-                            <p class="text-sm text-gray-600">Modern website layout with accessibility features</p>
-                            <div class="mt-3 flex items-center gap-2 text-sm text-green-600">
-                                <i class="fas fa-check-circle"></i>
-                                <span>WCAG 2.1 Compliant</span>
-                            </div>
-                        </div>
-                        
-                        <!-- Template 3 -->
-                        <div class="template-card" onclick="selectTemplate(this, 'mobile-app')">
-                            <div class="bg-gradient-to-br from-green-100 to-green-200 rounded-lg h-32 mb-4 flex items-center justify-center">
-                                <i class="fas fa-mobile-alt text-green-400 text-4xl"></i>
-                            </div>
-                            <h3 class="font-semibold text-gray-800 mb-2">Mobile App Template</h3>
-                            <p class="text-sm text-gray-600">Touch-friendly interface with cognitive considerations</p>
-                            <div class="mt-3 flex items-center gap-2 text-sm text-green-600">
-                                <i class="fas fa-check-circle"></i>
-                                <span>Touch accessible</span>
-                            </div>
-                        </div>
-                        
-                        <!-- Template 4 -->
-                        <div class="template-card" onclick="selectTemplate(this, 'social-media')">
-                            <div class="bg-gradient-to-br from-purple-100 to-purple-200 rounded-lg h-32 mb-4 flex items-center justify-center">
-                                <i class="fas fa-share-alt text-purple-400 text-4xl"></i>
-                            </div>
-                            <h3 class="font-semibold text-gray-800 mb-2">Social Media Template</h3>
-                            <p class="text-sm text-gray-600">Optimized for social platforms with alt-text support</p>
-                            <div class="mt-3 flex items-center gap-2 text-sm text-green-600">
-                                <i class="fas fa-check-circle"></i>
-                                <span>Alt-text ready</span>
-                            </div>
-                        </div>
+                    <div>
+                        <div class="text-2xl font-bold text-gray-800">{{ ongoing_count }}</div>
+                        <div class="text-gray-600 text-sm">Active Projects</div>
                     </div>
                 </div>
             </div>
+            
+            <div class="dashboard-card p-6 fade-in-up" style="animation-delay: 0.3s;">
+                <div class="flex items-center gap-4">
+                    <div class="w-12 h-12 rounded-lg bg-green-100 flex items-center justify-center">
+                        <i class="fas fa-check-circle text-green-600 text-xl"></i>
+                    </div>
+                    <div>
+                        <div class="text-2xl font-bold text-gray-800">{{ completed_count }}</div>
+                        <div class="text-gray-600 text-sm">Completed Designs</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="dashboard-card p-6 fade-in-up" style="animation-delay: 0.4s;">
+                <div class="flex items-center gap-4">
+                    <div class="w-12 h-12 rounded-lg bg-purple-100 flex items-center justify-center">
+                        <i class="fas fa-robot text-purple-600 text-xl"></i>
+                    </div>
+                    <div>
+                        <div class="text-2xl font-bold text-gray-800">AI Ready</div>
+                        <div class="text-gray-600 text-sm">Neuropilot Status</div>
+                    </div>
+                </div>
+            </div>
+        </div>
 
-            <!-- Sidebar - AI Assistant & Actions -->
-            <div class="space-y-6">
-                <!-- AI Assistant Card -->
-                <div class="ai-assistant fade-in-up" style="animation-delay: 0.4s;">
-                    <h3 class="text-xl font-bold mb-4 flex items-center gap-2">
-                        <i class="fas fa-robot"></i>
-                        Neuropilot AI Assistant
-                    </h3>
-                    
-                    <div class="mb-4">
-                        <div class="flex items-center gap-2 mb-2">
-                            <div class="w-2 h-2 bg-green-400 rounded-full animate-pulse"></div>
-                            <span class="text-sm">AI Model Active</span>
-                        </div>
-                        <p class="text-sm opacity-90">I can help you choose the best settings for your project</p>
+        <!-- Recent Projects & Quick Actions -->
+        <div class="grid lg:grid-cols-3 gap-8">
+            <!-- Recent Projects -->
+            <div class="lg:col-span-2">
+                <div class="dashboard-card p-6 md:p-8 fade-in-up" style="animation-delay: 0.5s;">
+                    <div class="flex items-center justify-between mb-6">
+                        <h2 class="text-2xl font-bold text-gray-800">My Projects</h2>
+                        <a href="{% url 'view_projects' %}" class="text-blue-600 hover:text-blue-700 font-medium text-sm">
+                            View All <i class="fas fa-arrow-right ml-1"></i>
+                        </a>
                     </div>
                     
-                    <div id="aiSuggestions">
-                        <div class="ai-suggestion" onclick="applySuggestion('Set optimal contrast ratios for better accessibility')">
-                            <div class="font-semibold text-sm mb-1">🎨 Color Accessibility</div>
-                            <p class="text-xs opacity-90">Set optimal contrast ratios for better accessibility</p>
+                    {% if ongoing_projects or completed_projects %}
+                        <!-- Ongoing Projects -->
+                        {% if ongoing_projects %}
+                        <div class="mb-6">
+                            <h3 class="text-lg font-semibold text-gray-700 mb-3 flex items-center gap-2">
+                                <i class="fas fa-clock text-blue-600"></i>
+                                Ongoing ({{ ongoing_count }})
+                            </h3>
+                            <div class="space-y-3">
+                                {% for project in ongoing_projects %}
+                                <div class="border border-gray-200 rounded-lg p-4 hover:border-blue-300 transition-colors">
+                                    <div class="flex items-center justify-between">
+                                        <div class="flex-1">
+                                            <h4 class="font-semibold text-gray-800">{{ project.title }}</h4>
+                                            <p class="text-sm text-gray-500">Last updated: {{ project.updated_at|date:"M d, Y" }}</p>
+                                        </div>
+                                        <div class="flex items-center gap-2">
+                                            <span class="px-2 py-1 bg-blue-100 text-blue-700 rounded text-xs font-medium">Ongoing</span>
+                                            <a href="{% url 'design_editor' %}?load={{ project.id }}" class="btn btn-primary text-sm px-3 py-1">
+                                                <i class="fas fa-edit mr-1"></i> Open
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
                         </div>
+                        {% endif %}
                         
-                        <div class="ai-suggestion" onclick="applySuggestion('Enable text scaling and screen reader support')">
-                            <div class="font-semibold text-sm mb-1">👁️ Visual Support</div>
-                            <p class="text-xs opacity-90">Enable text scaling and screen reader support</p>
+                        <!-- Completed Projects -->
+                        {% if completed_projects %}
+                        <div>
+                            <h3 class="text-lg font-semibold text-gray-700 mb-3 flex items-center gap-2">
+                                <i class="fas fa-check-circle text-green-600"></i>
+                                Completed ({{ completed_count }})
+                            </h3>
+                            <div class="space-y-3">
+                                {% for project in completed_projects %}
+                                <div class="border border-gray-200 rounded-lg p-4 hover:border-green-300 transition-colors">
+                                    <div class="flex items-center justify-between">
+                                        <div class="flex-1">
+                                            <h4 class="font-semibold text-gray-800">{{ project.title }}</h4>
+                                            <p class="text-sm text-gray-500">Completed: {{ project.updated_at|date:"M d, Y" }}</p>
+                                        </div>
+                                        <div class="flex items-center gap-2">
+                                            <span class="px-2 py-1 bg-green-100 text-green-700 rounded text-xs font-medium">Completed</span>
+                                            <a href="{% url 'design_editor' %}?load={{ project.id }}" class="btn btn-outline text-sm px-3 py-1">
+                                                <i class="fas fa-eye mr-1"></i> View
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
                         </div>
-                        
-                        <div class="ai-suggestion" onclick="applySuggestion('Add keyboard navigation and focus indicators')">
-                            <div class="font-semibold text-sm mb-1">⌨️ Navigation</div>
-                            <p class="text-xs opacity-90">Add keyboard navigation and focus indicators</p>
+                        {% endif %}
+                    {% else %}
+                        <div class="text-center py-12">
+                            <div class="w-24 h-24 mx-auto mb-4 rounded-full bg-gray-100 flex items-center justify-center">
+                                <i class="fas fa-folder-open text-gray-400 text-4xl"></i>
+                            </div>
+                            <h3 class="text-xl font-semibold text-gray-800 mb-2">No projects yet</h3>
+                            <p class="text-gray-600 mb-6">Start your first accessible design project</p>
+                            <a href="{% url 'design_editor' %}?new=true" class="btn btn-primary">
+                                <i class="fas fa-plus-circle mr-2"></i> Create Your First Project
+                            </a>
                         </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Quick Actions Sidebar -->
+            <div class="space-y-6">
+                <!-- Quick Actions -->
+                <div class="dashboard-card p-6 fade-in-up" style="animation-delay: 0.6s;">
+                    <h3 class="text-xl font-bold text-gray-800 mb-4">Quick Actions</h3>
+                    <div class="space-y-3">
+                        <a href="{% url 'design_editor' %}?new=true" class="btn btn-primary w-full">
+                            <i class="fas fa-plus-circle mr-2"></i>
+                            New Project
+                        </a>
+                        <a href="{% url 'assessment_form' %}" class="btn btn-outline w-full">
+                            <i class="fas fa-brain mr-2"></i>
+                            {% if has_profile %}Update{% else %}Complete{% endif %} Profile
+                        </a>
                     </div>
                 </div>
 
-                <!-- Quick Actions Card -->
-                <div class="dashboard-card p-6 fade-in-up" style="animation-delay: 0.5s;">
-                    <h3 class="text-xl font-bold text-gray-800 mb-4">Quick Actions</h3>
-                    
+                <!-- AI Status -->
+                <div class="dashboard-card p-6 fade-in-up" style="animation-delay: 0.7s;">
+                    <h3 class="text-xl font-bold text-gray-800 mb-4 flex items-center gap-2">
+                        <i class="fas fa-robot text-purple-600"></i>
+                        Neuropilot AI
+                    </h3>
                     <div class="space-y-3">
-                        <button class="btn btn-primary w-full" onclick="createProject()">
-                            <i class="fas fa-plus-circle mr-2"></i>
-                            Create Project
-                        </button>
-                        
-                        <button class="btn btn-outline w-full" onclick="saveAsDraft()">
-                            <i class="fas fa-save mr-2"></i>
-                            Save as Draft
-                        </button>
-                        
-                        <button class="btn btn-outline w-full" onclick="previewProject()">
-                            <i class="fas fa-eye mr-2"></i>
-                            Preview Settings
-                        </button>
-                    </div>
-                    
-                    <!-- Project Summary -->
-                    <div class="mt-6 p-4 bg-gray-50 rounded-lg">
-                        <h4 class="font-semibold text-gray-800 mb-3">Project Summary</h4>
-                        <div class="space-y-2 text-sm">
-                            <div class="flex justify-between">
-                                <span class="text-gray-600">Template:</span>
-                                <span id="summaryTemplate" class="font-medium">Not selected</span>
-                            </div>
-                            <div class="flex justify-between">
-                                <span class="text-gray-600">Type:</span>
-                                <span id="summaryType" class="font-medium">Not selected</span>
-                            </div>
-                            <div class="flex justify-between">
-                                <span class="text-gray-600">Accessibility:</span>
-                                <span class="font-medium text-green-600">Auto-enabled</span>
-                            </div>
+                        <div class="flex items-center gap-2">
+                            <div class="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
+                            <span class="text-sm text-gray-600">AI Model Active</span>
                         </div>
+                        <div class="flex items-center gap-2">
+                            <i class="fas fa-check-circle text-green-500"></i>
+                            <span class="text-sm text-gray-600">Real-time Suggestions</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <i class="fas fa-check-circle text-green-500"></i>
+                            <span class="text-sm text-gray-600">Accessibility Checks</span>
+                        </div>
+                        {% if has_profile %}
+                        <div class="flex items-center gap-2">
+                            <i class="fas fa-check-circle text-green-500"></i>
+                            <span class="text-sm text-gray-600">Personalized to You</span>
+                        </div>
+                        {% else %}
+                        <div class="flex items-center gap-2">
+                            <i class="fas fa-exclamation-triangle text-yellow-500"></i>
+                            <span class="text-sm text-gray-600">Complete profile for personalization</span>
+                        </div>
+                        {% endif %}
                     </div>
                 </div>
             </div>
@@ -606,104 +420,13 @@
 
     <script>
         // Mobile menu toggle
-        document.querySelector('.mobile-menu-btn').addEventListener('click', function() {
-            document.querySelector('.mobile-menu').classList.toggle('open');
-        });
-        
-        // Close mobile menu when clicking outside
-        document.addEventListener('click', function(event) {
-            const mobileMenu = document.querySelector('.mobile-menu');
-            const mobileMenuBtn = document.querySelector('.mobile-menu-btn');
-            
-            if (!mobileMenu.contains(event.target) && !mobileMenuBtn.contains(event.target)) {
-                mobileMenu.classList.remove('open');
-            }
-        });
-        
-        // Show/hide custom canvas size
-        document.getElementById('canvasSize').addEventListener('change', function() {
-            const customCanvas = document.getElementById('customCanvasSize');
-            if (this.value === 'custom') {
-                customCanvas.style.display = 'grid';
-            } else {
-                customCanvas.style.display = 'none';
-            }
-        });
-        
-        // Template selection
-        let selectedTemplate = null;
-        
-        function selectTemplate(element, templateId) {
-            // Remove selected class from all templates
-            document.querySelectorAll('.template-card').forEach(card => {
-                card.classList.remove('selected');
+        const menuBtn = document.querySelector('.mobile-menu-btn');
+        if (menuBtn) {
+            menuBtn.addEventListener('click', function() {
+                const menu = document.querySelector('.mobile-menu');
+                if (menu) menu.classList.toggle('open');
             });
-            
-            // Add selected class to clicked template
-            element.classList.add('selected');
-            selectedTemplate = templateId;
-            
-            // Update summary
-            document.getElementById('summaryTemplate').textContent = element.querySelector('h3').textContent;
         }
-        
-        // AI suggestion application
-        function applySuggestion(suggestion) {
-            // Show confirmation
-            alert(`AI Suggestion Applied: ${suggestion}`);
-            
-            // You would implement the actual suggestion logic here
-            console.log('Applying suggestion:', suggestion);
-        }
-        
-        // Project creation
-        function createProject() {
-            const projectName = document.getElementById('projectName').value;
-            const projectType = document.getElementById('projectType').value;
-            
-            if (!projectName || !projectType || !selectedTemplate) {
-                alert('Please fill in all required fields and select a template');
-                return;
-            }
-            
-            // Show loading state
-            const createBtn = document.querySelector('.btn-primary');
-            const originalText = createBtn.innerHTML;
-            createBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i> Creating...';
-            createBtn.disabled = true;
-            
-            // Simulate API call
-            setTimeout(() => {
-                alert('Project created successfully!');
-                createBtn.innerHTML = originalText;
-                createBtn.disabled = false;
-                
-                // Redirect to design editor (you would replace this with actual redirect)
-                window.location.href = '/design-editor';
-            }, 2000);
-        }
-        
-        function saveAsDraft() {
-            alert('Project saved as draft!');
-        }
-        
-        function previewProject() {
-            alert('Opening project preview...');
-        }
-        
-        // Update project type in summary
-        document.getElementById('projectType').addEventListener('change', function() {
-            const selectedOption = this.options[this.selectedIndex];
-            document.getElementById('summaryType').textContent = selectedOption.text || 'Not selected';
-        });
-        
-        // Add animation delays for cards
-        document.addEventListener('DOMContentLoaded', function() {
-            const cards = document.querySelectorAll('.fade-in-up');
-            cards.forEach((card, index) => {
-                card.style.animationDelay = `${index * 0.1}s`;
-            });
-        });
     </script>
 </body>
 </html>

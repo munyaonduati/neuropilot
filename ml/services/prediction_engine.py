@@ -27,55 +27,88 @@ class PredictionEngine:
         return cls._instance
     
     def _try_load_model(self):
-        """Try to load model on initialization"""
+        """Try to load model on initialization - fails silently if model unavailable"""
         try:
-            print("Attempting to load model in PredictionEngine...")
             self.is_loaded = ModelManager.load_model('current')
             if self.is_loaded:
                 self.model = ModelManager.get_model()
-                print(f"✅ Model loaded in PredictionEngine: {self.model is not None}")
                 logger.info("Neuropilot model loaded successfully in PredictionEngine")
             else:
-                print("❌ Model failed to load in PredictionEngine")
+                # Model not available - this is OK, we'll use profile-based suggestions
+                logger.info("ML model not available - using profile-based suggestions mode")
         except Exception as e:
-            print(f"❌ ERROR in PredictionEngine model loading: {e}")
-            logger.error(f"Failed to load model in PredictionEngine: {e}")
+            # Silently handle model loading errors - system works without model
+            logger.info(f"ML model unavailable - using fallback mode: {e}")
             self.is_loaded = False
     
     def predict_hesitation(self, interaction_data):
-        """Predict if user is hesitating"""
-        print(f"📊 Prediction called - Model loaded: {self.is_loaded}")
-        print(f"📊 ModelManager model: {ModelManager.get_model() is not None}")
+        """Predict if user is hesitating with cognitive profile integration"""
+        # Extract profile data for personalized suggestions
+        profile_data = interaction_data.get('cognitive_profile')
         
         if not self.is_loaded:
-            print("🔄 Model not loaded, attempting to load...")
+            # Try once more to load model
             self._try_load_model()
             if not self.is_loaded:
-                print("❌ Still no model available, returning defaults")
-                return {'hesitation': False, 'confidence': 0.0, 'suggested_commands': []}
+                # Model not available - use profile-based fallback (this is normal)
+                # Even without model, we can provide profile-based suggestions
+                # Use simple heuristics for hesitation detection
+                inactivity_time = interaction_data.get('inactivity_time', 0)
+                is_hesitating = inactivity_time > 5.0  # 5 seconds of inactivity (matches frontend)
+                
+                if profile_data:
+                    return {
+                        'hesitation': is_hesitating, 
+                        'confidence': 0.6 if is_hesitating else 0.4, 
+                        'suggested_commands': [],
+                        'personalized_suggestions': self._generate_personalized_suggestions(is_hesitating, profile_data),
+                        'model_available': False
+                    }
+                # Generate suggestions even without profile
+                suggestions = self._generate_personalized_suggestions(is_hesitating, None)
+                return {
+                    'hesitation': is_hesitating, 
+                    'confidence': 0.5, 
+                    'suggested_commands': [], 
+                    'personalized_suggestions': suggestions,
+                    'model_available': False
+                }
         
         try:
-            print("🔍 Extracting features...")
             features = self._extract_features(interaction_data)
-            print(f"📈 Features shape: {features.shape}")
             
             with torch.no_grad():
-                print("🧠 Running model prediction...")
                 prediction = self.model(features)
-                print(f"📊 Raw prediction: {prediction}")
             
-            formatted = self._format_prediction(prediction)
-            print(f"🎯 Formatted prediction: {formatted}")
+            formatted = self._format_prediction(prediction, profile_data)
+            formatted['model_available'] = True
             return formatted
             
         except Exception as e:
-            print(f"💥 Prediction error: {e}")
-            logger.error(f"Prediction failed: {e}")
-            return {'hesitation': False, 'confidence': 0.0, 'suggested_commands': []}
+            logger.warning(f"Prediction error, using fallback: {e}")
+            # Return profile-based suggestions even on error
+            inactivity_time = interaction_data.get('inactivity_time', 0)
+            is_hesitating = inactivity_time > 3.0
+            
+            if profile_data:
+                return {
+                    'hesitation': is_hesitating, 
+                    'confidence': 0.6 if is_hesitating else 0.4, 
+                    'suggested_commands': [],
+                    'personalized_suggestions': self._generate_personalized_suggestions(is_hesitating, profile_data),
+                    'model_available': False
+                }
+            return {
+                'hesitation': is_hesitating, 
+                'confidence': 0.5, 
+                'suggested_commands': [], 
+                'personalized_suggestions': [],
+                'model_available': False
+            }
     
     def _extract_features(self, data):
-        """Extract features from interaction data"""
-        print("🔧 Extracting features from:", data)
+        """Extract features from interaction data and cognitive profile"""
+        # Base interaction features
         features = {
             'time_since_last_action': data.get('inactivity_time', 0),
             'current_tool': data.get('tool_id', 0),
@@ -84,6 +117,21 @@ class PredictionEngine:
             'session_duration': data.get('session_duration', 0),
             'recent_commands': data.get('recent_commands', [])
         }
+        
+        # Incorporate cognitive profile data if available
+        profile = data.get('cognitive_profile')
+        if profile:
+            profile_vector = profile.get('user_profile', {})
+            
+            # Adjust hesitation threshold based on profile
+            # Users with focus difficulty may hesitate more, so adjust sensitivity
+            if profile_vector.get('focus_difficulty', 0):
+                # Increase sensitivity to inactivity for users with focus issues
+                features['time_since_last_action'] *= 1.3
+            
+            # Store profile info for personalized recommendations
+            features['profile'] = profile
+        
         return self._vectorize(features)
     
     def _vectorize(self, features):
@@ -95,13 +143,10 @@ class PredictionEngine:
             features['click_frequency'],
             features['session_duration']
         ], dtype=np.float32)
-        print(f"📐 Vectorized features: {vector}")
         return torch.from_numpy(vector).unsqueeze(0)
     
-    def _format_prediction(self, prediction):
-        """Format model output for the frontend"""
-        print(f"🎨 Formatting prediction: {prediction}")
-        
+    def _format_prediction(self, prediction, profile_data=None):
+        """Format model output for the frontend with personalized recommendations"""
         try:
             if isinstance(prediction, dict):
                 # Extract values from tensors
@@ -118,17 +163,151 @@ class PredictionEngine:
                     top_commands = torch.topk(commands_tensor[0], min(3, commands_tensor.shape[1]))
                     suggested_commands = top_commands.indices.tolist()
                 
+                # Generate personalized recommendations based on cognitive profile
+                personalized_suggestions = self._generate_personalized_suggestions(
+                    hesitation, profile_data
+                )
+                
                 result = {
                     'hesitation': hesitation,
                     'confidence': confidence,
-                    'suggested_commands': suggested_commands
+                    'suggested_commands': suggested_commands,
+                    'personalized_suggestions': personalized_suggestions
                 }
-                print(f"✅ Final prediction: {result}")
                 return result
             else:
-                print("❌ Prediction is not a dictionary")
-                return {'hesitation': False, 'confidence': 0.0, 'suggested_commands': []}
+                return {'hesitation': False, 'confidence': 0.0, 'suggested_commands': [], 'personalized_suggestions': []}
                 
         except Exception as e:
-            print(f"❌ Error formatting prediction: {e}")
-            return {'hesitation': False, 'confidence': 0.0, 'suggested_commands': []}
+            logger.warning(f"Error formatting prediction: {e}")
+            return {'hesitation': False, 'confidence': 0.0, 'suggested_commands': [], 'personalized_suggestions': []}
+    
+    def _generate_personalized_suggestions(self, is_hesitating, profile_data):
+        """Generate personalized design suggestions based on cognitive profile - practical and actionable"""
+        suggestions = []
+        preferences = profile_data.get('preferences', {}) if profile_data else {}
+        challenges = profile_data.get('challenges', {}) if profile_data else {}
+        disability_type = profile_data.get('disability_type', '') if profile_data else ''
+        
+        if is_hesitating:
+            # ADHD-specific suggestions
+            if disability_type in ['adhd', 'both']:
+                adhd_challenges = challenges.get('adhd', [])
+                
+                if 'focus_difficulty' in adhd_challenges:
+                    suggestions.append({
+                        'type': 'focus',
+                        'title': 'Group Elements',
+                        'message': 'Group selected elements together to reduce visual clutter. Select multiple objects and click Apply.',
+                        'priority': 'high'
+                    })
+                
+                if 'organization' in adhd_challenges:
+                    suggestions.append({
+                        'type': 'organization',
+                        'title': 'Align Objects',
+                        'message': 'Automatically align all objects in a grid layout for better organization.',
+                        'priority': 'medium'
+                    })
+                
+                if 'time_management' in adhd_challenges:
+                    suggestions.append({
+                        'type': 'break',
+                        'title': 'Take a Break',
+                        'message': 'You\'ve been working for a while. Consider taking a short break to maintain focus.',
+                        'priority': 'medium'
+                    })
+            
+            # Dyslexia-specific suggestions
+            if disability_type in ['dyslexia', 'both']:
+                dyslexia_challenges = challenges.get('dyslexia', [])
+                
+                if 'reading_difficulty' in dyslexia_challenges:
+                    suggestions.append({
+                        'type': 'readability',
+                        'title': 'Improve Text Readability',
+                        'message': 'Increase font size and improve contrast for all text on your canvas.',
+                        'priority': 'high'
+                    })
+                
+                if 'letter_confusion' in dyslexia_challenges:
+                    suggestions.append({
+                        'type': 'typography',
+                        'title': 'Optimize Typography',
+                        'message': 'Apply dyslexia-friendly fonts with increased letter spacing to all text.',
+                        'priority': 'medium'
+                    })
+            
+            # Preference-based suggestions
+            if preferences.get('high_contrast'):
+                suggestions.append({
+                    'type': 'contrast',
+                    'title': 'Improve Contrast',
+                    'message': 'Enhance contrast for all objects on your canvas for better visibility.',
+                    'priority': 'medium'
+                })
+            
+            if preferences.get('simple_layouts'):
+                suggestions.append({
+                    'type': 'layout',
+                    'title': 'Simplify Layout',
+                    'message': 'Automatically arrange objects with better spacing to simplify your layout.',
+                    'priority': 'low'
+                })
+        
+        # Always provide practical, actionable suggestions when hesitating
+        if is_hesitating:
+            # Add general actionable suggestions that work for everyone
+            # These are always available and directly actionable
+            
+            # Shape suggestions - always useful
+            if len(suggestions) < 3:  # Don't overwhelm, limit suggestions
+                suggestions.append({
+                    'type': 'add_shape',
+                    'title': 'Add Rectangle',
+                    'message': 'Click Apply to add a blue rectangle to your canvas.',
+                    'priority': 'high',
+                    'shape': 'rectangle',
+                    'color': '#3b82f6'
+                })
+            
+            if len(suggestions) < 3:
+                suggestions.append({
+                    'type': 'add_shape',
+                    'title': 'Add Circle',
+                    'message': 'Click Apply to add a green circle to your canvas.',
+                    'priority': 'high',
+                    'shape': 'circle',
+                    'color': '#10b981'
+                })
+            
+            # Background color suggestion
+            if len(suggestions) < 4:
+                suggestions.append({
+                    'type': 'change_background',
+                    'title': 'Change Background',
+                    'message': 'Click Apply to change canvas background to light gray.',
+                    'priority': 'medium',
+                    'color': '#f3f4f6'
+                })
+            
+            # Text suggestion
+            if len(suggestions) < 4:
+                suggestions.append({
+                    'type': 'add_text',
+                    'title': 'Add Text',
+                    'message': 'Click Apply to add a text box to your canvas.',
+                    'priority': 'high',
+                    'text': 'New Text'
+                })
+        
+        # Always provide at least one practical suggestion if hesitating
+        if is_hesitating and len(suggestions) == 0:
+            suggestions.append({
+                'type': 'organization',
+                'title': 'Align Objects',
+                'message': 'Automatically align all objects in a grid layout for better organization.',
+                'priority': 'medium'
+            })
+        
+        return suggestions

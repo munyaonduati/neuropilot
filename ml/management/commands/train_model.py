@@ -52,17 +52,25 @@ class Command(BaseCommand):
             model.train()
             for epoch in range(epochs):
                 total_loss = 0
+                batch_count = 0
                 for batch_idx, (data, target) in enumerate(train_loader):
                     optimizer.zero_grad()
                     output = model(data)
-                    loss = criterion(output['hesitation'], target)
+                    # Use BCELoss for hesitation prediction
+                    hesitation_loss = nn.BCELoss()(output['hesitation'], target)
+                    # Add small regularization losses for other outputs
+                    confidence_target = torch.ones_like(output['confidence']) * 0.8
+                    confidence_loss = nn.MSELoss()(output['confidence'], confidence_target)
+                    loss = hesitation_loss + 0.1 * confidence_loss
                     loss.backward()
                     optimizer.step()
                     total_loss += loss.item()
+                    batch_count += 1
                 
-                if (epoch + 1) % 5 == 0:
+                avg_loss = total_loss / batch_count if batch_count > 0 else 0
+                if (epoch + 1) % 5 == 0 or epoch == 0:
                     self.stdout.write(
-                        f'Epoch [{epoch+1}/{epochs}], Loss: {total_loss/len(train_loader):.4f}'
+                        f'Epoch [{epoch+1}/{epochs}], Loss: {avg_loss:.4f}'
                     )
             
             # Save the trained model

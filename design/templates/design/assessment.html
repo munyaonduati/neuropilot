@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cognitive Profile Assessment - Neuropilot</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .form-section {
+            animation: fadeInUp 0.5s ease-out;
+        }
+        
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .radio-card {
+            transition: all 0.3s ease;
+        }
+        
+        .radio-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+        
+        input[type="radio"]:checked + label {
+            border-color: #4361ee;
+            background: #eff6ff;
+        }
+        
+        .progress-step {
+            transition: all 0.3s ease;
+        }
+        
+        .progress-step.active {
+            background: #4361ee;
+            color: white;
+        }
+        
+        .progress-step.completed {
+            background: #10b981;
+            color: white;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+    <div class="max-w-4xl w-full">
+        <!-- Progress Bar -->
+        <div class="bg-white rounded-lg shadow-lg p-6 mb-6">
+            <h2 class="text-xl font-semibold text-gray-800 mb-4">Setup Your Cognitive Profile</h2>
+            <div class="flex items-center justify-between">
+                <div class="progress-step active w-24 h-24 rounded-full flex flex-col items-center justify-center">
+                    <i class="fas fa-user text-2xl mb-1"></i>
+                    <span class="text-xs">Basic Info</span>
+                </div>
+                <div class="flex-1 h-1 bg-gray-200 mx-2"></div>
+                <div class="progress-step w-24 h-24 rounded-full flex flex-col items-center justify-center bg-gray-200">
+                    <i class="fas fa-brain text-2xl mb-1"></i>
+                    <span class="text-xs">Challenges</span>
+                </div>
+                <div class="flex-1 h-1 bg-gray-200 mx-2"></div>
+                <div class="progress-step w-24 h-24 rounded-full flex flex-col items-center justify-center bg-gray-200">
+                    <i class="fas fa-palette text-2xl mb-1"></i>
+                    <span class="text-xs">Preferences</span>
+                </div>
+                <div class="flex-1 h-1 bg-gray-200 mx-2"></div>
+                <div class="progress-step w-24 h-24 rounded-full flex flex-col items-center justify-center bg-gray-200">
+                    <i class="fas fa-check text-2xl mb-1"></i>
+                    <span class="text-xs">Complete</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Form -->
+        <div class="bg-white rounded-lg shadow-xl p-8">
+            <form method="POST" id="assessmentForm" action="{% url 'save_assessment' %}">
+                {% csrf_token %}
+                
+                <!-- Step 1: Basic Information -->
+                <div class="form-section" id="step1">
+                    <h3 class="text-2xl font-bold text-gray-800 mb-6">
+                        <i class="fas fa-user-circle text-blue-600 mr-2"></i>
+                        Tell Us About Yourself
+                    </h3>
+                    
+                    <div class="space-y-6">
+                        <!-- Disability Type -->
+                        <div>
+                            <label class="block text-lg font-medium text-gray-700 mb-3">
+                                What best describes your cognitive profile?
+                            </label>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <input type="radio" name="disability_type" value="adhd" id="adhd" class="hidden" required {% if profile and profile.disability_type == 'adhd' %}checked{% endif %}>
+                                <label for="adhd" class="radio-card block p-6 border-2 border-gray-200 rounded-lg cursor-pointer">
+                                    <div class="flex items-center gap-3">
+                                        <i class="fas fa-bolt text-3xl text-orange-500"></i>
+                                        <div>
+                                            <div class="font-semibold text-gray-800">ADHD</div>
+                                            <div class="text-sm text-gray-600">Attention Deficit Hyperactivity Disorder</div>
+                                        </div>
+                                    </div>
+                                </label>
+                                
+                                <input type="radio" name="disability_type" value="dyslexia" id="dyslexia" class="hidden" {% if profile and profile.disability_type == 'dyslexia' %}checked{% endif %}>
+                                <label for="dyslexia" class="radio-card block p-6 border-2 border-gray-200 rounded-lg cursor-pointer">
+                                    <div class="flex items-center gap-3">
+                                        <i class="fas fa-book-open text-3xl text-blue-500"></i>
+                                        <div>
+                                            <div class="font-semibold text-gray-800">Dyslexia</div>
+                                            <div class="text-sm text-gray-600">Reading and language processing differences</div>
+                                        </div>
+                                    </div>
+                                </label>
+                                
+                                <input type="radio" name="disability_type" value="both" id="both" class="hidden" {% if profile and profile.disability_type == 'both' %}checked{% endif %}>
+                                <label for="both" class="radio-card block p-6 border-2 border-gray-200 rounded-lg cursor-pointer">
+                                    <div class="flex items-center gap-3">
+                                        <i class="fas fa-layer-group text-3xl text-purple-500"></i>
+                                        <div>
+                                            <div class="font-semibold text-gray-800">Both</div>
+                                            <div class="text-sm text-gray-600">I have both ADHD and Dyslexia</div>
+                                        </div>
+                                    </div>
+                                </label>
+                                
+                                <input type="radio" name="disability_type" value="other" id="other" class="hidden" {% if profile and profile.disability_type == 'other' %}checked{% endif %}>
+                                <label for="other" class="radio-card block p-6 border-2 border-gray-200 rounded-lg cursor-pointer">
+                                    <div class="flex items-center gap-3">
+                                        <i class="fas fa-question-circle text-3xl text-gray-500"></i>
+                                        <div>
+                                            <div class="font-semibold text-gray-800">Other</div>
+                                            <div class="text-sm text-gray-600">Different cognitive disability</div>
+                                        </div>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Severity -->
+                        <div>
+                            <label class="block text-lg font-medium text-gray-700 mb-3">
+                                How would you rate the severity?
+                            </label>
+                            <div class="grid grid-cols-3 gap-4">
+                                <input type="radio" name="severity" value="mild" id="mild" class="hidden" required {% if profile and profile.severity == 'mild' %}checked{% endif %}>
+                                <label for="mild" class="radio-card block p-4 border-2 border-gray-200 rounded-lg cursor-pointer text-center">
+                                    <i class="fas fa-smile text-3xl text-green-500 mb-2"></i>
+                                    <div class="font-semibold">Mild</div>
+                                </label>
+                                
+                                <input type="radio" name="severity" value="moderate" id="moderate" class="hidden" {% if profile and profile.severity == 'moderate' %}checked{% endif %}>
+                                <label for="moderate" class="radio-card block p-4 border-2 border-gray-200 rounded-lg cursor-pointer text-center">
+                                    <i class="fas fa-meh text-3xl text-yellow-500 mb-2"></i>
+                                    <div class="font-semibold">Moderate</div>
+                                </label>
+                                
+                                <input type="radio" name="severity" value="severe" id="severe" class="hidden" {% if profile and profile.severity == 'severe' %}checked{% endif %}>
+                                <label for="severe" class="radio-card block p-4 border-2 border-gray-200 rounded-lg cursor-pointer text-center">
+                                    <i class="fas fa-frown text-3xl text-red-500 mb-2"></i>
+                                    <div class="font-semibold">Severe</div>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Diagnosed -->
+                        <div>
+                            <label class="flex items-center gap-3 p-4 bg-gray-50 rounded-lg cursor-pointer">
+                                <input type="checkbox" name="diagnosed" value="true" class="w-5 h-5 text-blue-600 rounded" {% if profile and profile.diagnosed %}checked{% endif %}>
+                                <span class="text-gray-700">I have been professionally diagnosed</span>
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div class="flex justify-end mt-8">
+                        <button type="button" onclick="nextStep(2)" class="px-8 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-medium transition-colors">
+                            Next <i class="fas fa-arrow-right ml-2"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Step 2: Specific Challenges -->
+                <div class="form-section hidden" id="step2">
+                    <h3 class="text-2xl font-bold text-gray-800 mb-6">
+                        <i class="fas fa-brain text-blue-600 mr-2"></i>
+                        Your Specific Challenges
+                    </h3>
+                    
+                    <div class="space-y-6">
+                        <!-- ADHD Challenges -->
+                        <div id="adhdChallenges" class="hidden">
+                            <h4 class="font-semibold text-gray-700 mb-3">Select your ADHD-related challenges:</h4>
+                            <div class="space-y-2">
+                                <label class="flex items-center gap-3 p-3 bg-gray-50 rounded-lg cursor-pointer hover:bg-gray-100">
+                                    <input type="checkbox" name="adhd_focus_difficulty" value="true" class="w-5 h-5 text-blue-600 rounded" {% if profile and profile.adhd_challenges.focus_difficulty %}checked{% endif %}>
+                                    <span class="text-gray-700">Difficulty maintaining focus on tasks</span>
+                                </label>
+                                <label class="flex items-center gap-3 p-3 bg-gray-50 rounded-lg cursor-pointer hover:bg-gray-100">
+                                    <input type="checkbox" name="adhd_impulsivity" value="true" class="w-5 h-5 text-blue-600 rounded" {% if profile and profile.adhd_challenges.impulsivity %}checked{% endif %}>
+                                    <span class="text-gray-700">Impulsive decision-making</span>
+                                </label>
+                                <label class="flex items-center gap-3 p-3 bg-gray-50 rounded-lg cursor-pointer hover:bg-gray-100">
+                                    <input type="checkbox" name="adhd_hyperactivity" value="true" class="w-5 h-5 text-blue-600 rounded" {% if profile and profile.adhd_challenges.hyperactivity %}checked{% endif %}>
+                                    <span class="text-gray-700">Hyperactivity or restlessness</span>
+                                </label>
+                                <label class="flex items-center gap-3 p-3 bg-gray-50 rounded-lg cursor-pointer hover:bg-gray-100">
+                                    <input type="checkbox" name="adhd_time_management" value="true" class="w-5 h-5 text-blue-600 rounded" {% if profile and profile.adhd_challenges.time_management %}checked{% endif %}>
+                                    <span class="text-gray-700">Time management difficulties</span>
+                                </label>
+                                <label class="flex items-center gap-3 p-3 bg-gray-50 rounded-lg cursor-pointer hover:bg-gray-100">
+                                    <input type="checkbox" name="adhd_organization" value="true" class="w-5 h-5 text-blue-600 rounded" {% if profile and profile.adhd_challenges.organization %}checked{% endif %}>
+                                    <span class="text-gray-700">Organization challenges</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Dyslexia Challenges -->
+                        <div id="dyslexiaChallenges" class="hidden">
+                            <h4 class="font-semibold text-gray-700 mb-3">Select your dyslexia-related challenges:</h4>
+                            <div class="space-y-2">
+                                <label class="flex items-center gap-3 p-3 bg-gray-50 rounded-lg cursor-pointer hover:bg-gray-100">
+                                    <input type="checkbox" name="dyslexia_reading_difficulty" value="true" class="w-5 h-5 text-blue-600 rounded" {% if profile and profile.dyslexia_challenges.reading_difficulty %}checked{% endif %}>
+                                    <span class="text-gray-700">Reading difficulty or slow reading speed</span>
+                                </label>
+                                <label class="flex items-center gap-3 p-3 bg-gray-50 rounded-lg cursor-pointer hover:bg-gray-100">
+                                    <input type="checkbox" name="dyslexia_letter_confusion" value="true" class="w-5 h-5 text-blue-600 rounded" {% if profile and profile.dyslexia_challenges.letter_confusion %}checked{% endif %}>
+                                    <span class="text-gray-700">Letter or word confusion (b/d, p/q)</span>
+                                </label>
+                                <label class="flex items-center gap-3 p-3 bg-gray-50 rounded-lg cursor-pointer hover:bg-gray-100">
+                                    <input type="checkbox" name="dyslexia_word_spacing" value="true" class="w-5 h-5 text-blue-600 rounded" {% if profile and profile.dyslexia_challenges.word_spacing %}checked{% endif %}>
+                                    <span class="text-gray-700">Difficulty with word spacing</span>
+                                </label>
+                                <label class="flex items-center gap-3 p-3 bg-gray-50 rounded-lg cursor-pointer hover:bg-gray-100">
+                                    <input type="checkbox" name="dyslexia_line_tracking" value="true" class="w-5 h-5 text-blue-600 rounded" {% if profile and profile.dyslexia_challenges.line_tracking %}checked{% endif %}>
+                                    <span class="text-gray-700">Line tracking problems when reading</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="flex justify-between mt-8">
+                        <button type="button" onclick="prevStep(1)" class="px-8 py-3 bg-gray-300 hover:bg-gray-400 text-gray-700 rounded-lg font-medium transition-colors">
+                            <i class="fas fa-arrow-left mr-2"></i> Back
+                        </button>
+                        <button type="button" onclick="nextStep(3)" class="px-8 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-medium transition-colors">
+                            Next <i class="fas fa-arrow-right ml-2"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Step 3: Preferences -->
+                <div class="form-section hidden" id="step3">
+                    <h3 class="text-2xl font-bold text-gray-800 mb-6">
+                        <i class="fas fa-palette text-blue-600 mr-2"></i>
+                        Your Design Preferences
+                    </h3>
+                    
+                    <div class="space-y-6">
+                        <!-- Visual Preferences -->
+                        <div>
+                            <h4 class="font-semibold text-gray-700 mb-3">Visual Preferences:</h4>
+                            <div class="space-y-2">
+                                <label class="flex items-center gap-3 p-3 bg-gray-50 rounded-lg cursor-pointer hover:bg-gray-100">
+                                    <input type="checkbox" name="prefers_high_contrast" value="true" class="w-5 h-5 text-blue-600 rounded" {% if profile and profile.prefers_high_contrast %}checked{% endif %}>
+                                    <span class="text-gray-700">I prefer high contrast designs</span>
+                                </label>
+                                <label class="flex items-center gap-3 p-3 bg-gray-50 rounded-lg cursor-pointer hover:bg-gray-100">
+                                    <input type="checkbox" name="prefers_large_fonts" value="true" class="w-5 h-5 text-blue-600 rounded" {% if profile and profile.prefers_large_fonts %}checked{% endif %}>
+                                    <span class="text-gray-700">I prefer larger font sizes</span>
+                                </label>
+                                <label class="flex items-center gap-3 p-3 bg-gray-50 rounded-lg cursor-pointer hover:bg-gray-100">
+                                    <input type="checkbox" name="prefers_dyslexia_font" value="true" class="w-5 h-5 text-blue-600 rounded" {% if profile and profile.prefers_dyslexia_font %}checked{% endif %}>
+                                    <span class="text-gray-700">I prefer dyslexia-friendly fonts</span>
+                                </label>
+                                <label class="flex items-center gap-3 p-3 bg-gray-50 rounded-lg cursor-pointer hover:bg-gray-100">
+                                    <input type="checkbox" name="sensitive_to_animations" value="true" class="w-5 h-5 text-blue-600 rounded" {% if profile and profile.sensitive_to_animations %}checked{% endif %}>
+                                    <span class="text-gray-700">I'm sensitive to animations/motion</span>
+                                </label>
+                                <label class="flex items-center gap-3 p-3 bg-gray-50 rounded-lg cursor-pointer hover:bg-gray-100">
+                                    <input type="checkbox" name="sensitive_to_bright_colors" value="true" class="w-5 h-5 text-blue-600 rounded" {% if profile and profile.sensitive_to_bright_colors %}checked{% endif %}>
+                                    <span class="text-gray-700">I'm sensitive to bright colors</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Interface Preferences -->
+                        <div>
+                            <h4 class="font-semibold text-gray-700 mb-3">Interface Preferences:</h4>
+                            <div class="space-y-2">
+                                <label class="flex items-center gap-3 p-3 bg-gray-50 rounded-lg cursor-pointer hover:bg-gray-100">
+                                    <input type="checkbox" name="prefers_simple_layouts" value="true" class="w-5 h-5 text-blue-600 rounded" {% if not profile or profile.prefers_simple_layouts %}checked{% endif %}>
+                                    <span class="text-gray-700">I prefer simple, uncluttered layouts</span>
+                                </label>
+                                <label class="flex items-center gap-3 p-3 bg-gray-50 rounded-lg cursor-pointer hover:bg-gray-100">
+                                    <input type="checkbox" name="needs_frequent_breaks" value="true" class="w-5 h-5 text-blue-600 rounded" {% if profile and profile.needs_frequent_breaks %}checked{% endif %}>
+                                    <span class="text-gray-700">I need reminders for frequent breaks</span>
+                                </label>
+                                <label class="flex items-center gap-3 p-3 bg-gray-50 rounded-lg cursor-pointer hover:bg-gray-100">
+                                    <input type="checkbox" name="prefers_step_by_step_guidance" value="true" class="w-5 h-5 text-blue-600 rounded" {% if not profile or profile.prefers_step_by_step_guidance %}checked{% endif %}>
+                                    <span class="text-gray-700">I prefer step-by-step guidance</span>
+                                </label>
+                                <label class="flex items-center gap-3 p-3 bg-gray-50 rounded-lg cursor-pointer hover:bg-gray-100">
+                                    <input type="checkbox" name="prefers_voice_feedback" value="true" class="w-5 h-5 text-blue-600 rounded" {% if profile and profile.prefers_voice_feedback %}checked{% endif %}>
+                                    <span class="text-gray-700">I would like voice feedback (future feature)</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Working Style -->
+                        <div>
+                            <h4 class="font-semibold text-gray-700 mb-3">Working Style:</h4>
+                            <div class="space-y-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">
+                                        How long can you typically work before needing a break?
+                                    </label>
+                                    <select name="typical_work_duration" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                                        <option value="15" {% if profile and profile.typical_work_duration == 15 %}selected{% endif %}>15 minutes</option>
+                                        <option value="30" {% if not profile or profile.typical_work_duration == 30 %}selected{% endif %}>30 minutes</option>
+                                        <option value="45" {% if profile and profile.typical_work_duration == 45 %}selected{% endif %}>45 minutes</option>
+                                        <option value="60" {% if profile and profile.typical_work_duration == 60 %}selected{% endif %}>1 hour</option>
+                                        <option value="90" {% if profile and profile.typical_work_duration == 90 %}selected{% endif %}>1.5 hours</option>
+                                        <option value="120" {% if profile and profile.typical_work_duration == 120 %}selected{% endif %}>2 hours</option>
+                                    </select>
+                                </div>
+                                
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">
+                                        When do you work best?
+                                    </label>
+                                    <select name="best_time_of_day" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                                        <option value="morning" {% if not profile or profile.best_time_of_day == 'morning' %}selected{% endif %}>Morning</option>
+                                        <option value="afternoon" {% if profile and profile.best_time_of_day == 'afternoon' %}selected{% endif %}>Afternoon</option>
+                                        <option value="evening" {% if profile and profile.best_time_of_day == 'evening' %}selected{% endif %}>Evening</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Additional Notes -->
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">
+                                Any other specific needs or preferences?
+                            </label>
+                            <textarea name="additional_needs" rows="4" 
+                                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                                placeholder="Tell us anything else that would help us personalize your experience...">{% if profile %}{{ profile.additional_needs }}{% endif %}</textarea>
+                        </div>
+                    </div>
+                    
+                    <div class="flex justify-between mt-8">
+                        <button type="button" onclick="prevStep(2)" class="px-8 py-3 bg-gray-300 hover:bg-gray-400 text-gray-700 rounded-lg font-medium transition-colors">
+                            <i class="fas fa-arrow-left mr-2"></i> Back
+                        </button>
+                        <button type="submit" class="px-8 py-3 bg-green-600 hover:bg-green-700 text-white rounded-lg font-medium transition-colors">
+                            Complete Setup <i class="fas fa-check ml-2"></i>
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        let currentStep = 1;
+        
+        function nextStep(step) {
+            if (!validateStep(currentStep)) {
+                return;
+            }
+            
+            document.getElementById(`step${currentStep}`).classList.add('hidden');
+            
+            document.querySelectorAll('.progress-step')[currentStep - 1].classList.remove('active');
+            document.querySelectorAll('.progress-step')[currentStep - 1].classList.add('completed');
+            document.querySelectorAll('.progress-step')[step - 1].classList.add('active');
+            
+            document.getElementById(`step${step}`).classList.remove('hidden');
+            currentStep = step;
+            
+            if (step === 2) {
+                updateChallengesSections();
+            }
+            
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        
+        function prevStep(step) {
+            document.getElementById(`step${currentStep}`).classList.add('hidden');
+            
+            document.querySelectorAll('.progress-step')[currentStep - 1].classList.remove('active');
+            document.querySelectorAll('.progress-step')[step - 1].classList.remove('completed');
+            document.querySelectorAll('.progress-step')[step - 1].classList.add('active');
+            
+            document.getElementById(`step${step}`).classList.remove('hidden');
+            currentStep = step;
+            
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        
+        function validateStep(step) {
+            if (step === 1) {
+                const disabilityType = document.querySelector('input[name="disability_type"]:checked');
+                const severity = document.querySelector('input[name="severity"]:checked');
+                
+                if (!disabilityType) {
+                    alert('Please select your cognitive profile type');
+                    return false;
+                }
+                if (!severity) {
+                    alert('Please select the severity level');
+                    return false;
+                }
+            }
+            return true;
+        }
+        
+        function updateChallengesSections() {
+            const disabilityTypeInput = document.querySelector('input[name="disability_type"]:checked');
+            if (!disabilityTypeInput) return;
+            
+            const disabilityType = disabilityTypeInput.value;
+            const adhdSection = document.getElementById('adhdChallenges');
+            const dyslexiaSection = document.getElementById('dyslexiaChallenges');
+            
+            adhdSection.classList.add('hidden');
+            dyslexiaSection.classList.add('hidden');
+            
+            if (disabilityType === 'adhd' || disabilityType === 'both') {
+                adhdSection.classList.remove('hidden');
+            }
+            if (disabilityType === 'dyslexia' || disabilityType === 'both') {
+                dyslexiaSection.classList.remove('hidden');
+            }
+        }
+        
+        // Update radio button visual states when checked
+        function updateRadioVisuals() {
+            document.querySelectorAll('input[type="radio"]').forEach(radio => {
+                if (radio.checked) {
+                    radio.nextElementSibling?.classList.add('border-blue-500', 'bg-blue-50');
+                } else {
+                    radio.nextElementSibling?.classList.remove('border-blue-500', 'bg-blue-50');
+                }
+            });
+        }
+        
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            // Update radio button visuals
+            updateRadioVisuals();
+            
+            // Add event listeners to radio buttons
+            document.querySelectorAll('input[type="radio"]').forEach(radio => {
+                radio.addEventListener('change', function() {
+                    updateRadioVisuals();
+                    if (this.name === 'disability_type') {
+                        updateChallengesSections();
+                    }
+                });
+            });
+            
+            // If editing and disability type is already selected, show challenges sections
+            const selectedDisability = document.querySelector('input[name="disability_type"]:checked');
+            if (selectedDisability) {
+                updateChallengesSections();
+            }
+        });
+        
+        document.getElementById('assessmentForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const submitBtn = this.querySelector('button[type="submit"]');
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i> Saving...';
+            submitBtn.disabled = true;
+            
+            this.submit();
+        });
+    </script>
+</body>
+</html>

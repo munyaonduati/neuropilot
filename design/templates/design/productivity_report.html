@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Productivity Report - {{ design.title }}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+</head>
+<body class="bg-gray-100">
+<div class="min-h-screen py-8">
+    <div class="max-w-5xl mx-auto px-4" id="reportContainer">
+        <!-- Header -->
+        <div class="bg-white rounded-lg shadow-md p-6 mb-6">
+            <div class="flex items-center justify-between flex-wrap gap-3 mb-4">
+                <div>
+                    <h1 class="text-3xl font-bold text-gray-800">{{ design.title }}</h1>
+                    <p class="text-gray-600 mt-1">Productivity Report</p>
+                </div>
+                <div class="flex flex-wrap gap-3">
+                    <button onclick="downloadReport()" class="px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg font-medium transition-colors">
+                        <i class="fas fa-download mr-2"></i>Download PDF
+                    </button>
+                    <a href="{% url 'view_projects' %}" class="px-4 py-2 bg-gray-200 hover:bg-gray-300 text-gray-700 rounded-lg font-medium transition-colors">
+                        <i class="fas fa-arrow-left mr-2"></i>Back to Projects
+                    </a>
+                </div>
+            </div>
+            <div class="flex items-center gap-4 text-sm text-gray-600">
+                <span><i class="fas fa-calendar mr-1"></i> Created: {{ design.created_at|date:"M d, Y" }}</span>
+                <span><i class="fas fa-check-circle mr-1"></i> Completed: {{ design.updated_at|date:"M d, Y" }}</span>
+            </div>
+        </div>
+
+        <!-- Summary Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+            <div class="bg-white rounded-lg shadow-md p-6">
+                <div class="flex items-center justify-between mb-2">
+                    <h3 class="text-sm font-medium text-gray-600">Duration</h3>
+                    <i class="fas fa-clock text-blue-500"></i>
+                </div>
+                <p class="text-2xl font-bold text-gray-800">{{ report.duration.formatted }}</p>
+                <p class="text-xs text-gray-500 mt-1">{{ report.duration.minutes }} minutes</p>
+            </div>
+            
+            <div class="bg-white rounded-lg shadow-md p-6">
+                <div class="flex items-center justify-between mb-2">
+                    <h3 class="text-sm font-medium text-gray-600">Hesitations</h3>
+                    <i class="fas fa-pause-circle text-yellow-500"></i>
+                </div>
+                <p class="text-2xl font-bold text-gray-800">{{ report.metrics.hesitation_count }}</p>
+                <p class="text-xs text-gray-500 mt-1">Detected</p>
+            </div>
+            
+            <div class="bg-white rounded-lg shadow-md p-6">
+                <div class="flex items-center justify-between mb-2">
+                    <h3 class="text-sm font-medium text-gray-600">Suggestions</h3>
+                    <i class="fas fa-lightbulb text-purple-500"></i>
+                </div>
+                <p class="text-2xl font-bold text-gray-800">{{ report.metrics.suggestions_offered }}</p>
+                <p class="text-xs text-gray-500 mt-1">{{ report.metrics.suggestions_applied }} applied</p>
+            </div>
+            
+            <div class="bg-white rounded-lg shadow-md p-6">
+                <div class="flex items-center justify-between mb-2">
+                    <h3 class="text-sm font-medium text-gray-600">Productivity</h3>
+                    <i class="fas fa-chart-line text-green-500"></i>
+                </div>
+                <p class="text-2xl font-bold text-gray-800">{{ report.summary.productivity_score }}</p>
+                <p class="text-xs text-gray-500 mt-1">Score (0-100)</p>
+            </div>
+        </div>
+
+        <!-- Visual Summary -->
+        <div class="bg-white rounded-lg shadow-md p-6 mb-6">
+            <h2 class="text-xl font-bold text-gray-800 mb-4">Visual Highlights</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <canvas id="productivityChart" aria-label="Productivity overview chart"></canvas>
+                </div>
+                <div class="space-y-4 text-sm text-gray-600">
+                    <div class="flex items-start gap-3">
+                        <span class="w-3 h-3 rounded-full mt-1" style="background:#f97316"></span>
+                        <p><strong>Hesitations:</strong> {{ report.metrics.hesitation_count }} moments where the system detected a pause in activity.</p>
+                    </div>
+                    <div class="flex items-start gap-3">
+                        <span class="w-3 h-3 rounded-full mt-1" style="background:#6366f1"></span>
+                        <p><strong>Suggestions Offered:</strong> {{ report.metrics.suggestions_offered }} AI nudges were surfaced to keep you moving.</p>
+                    </div>
+                    <div class="flex items-start gap-3">
+                        <span class="w-3 h-3 rounded-full mt-1" style="background:#22c55e"></span>
+                        <p><strong>Suggestions Applied:</strong> {{ report.metrics.suggestions_applied }} of those nudges were applied directly to the canvas.</p>
+                    </div>
+                    <div class="flex items-start gap-3">
+                        <span class="w-3 h-3 rounded-full mt-1" style="background:#0ea5e9"></span>
+                        <p><strong>Tools Used:</strong> {{ report.metrics.tools_used_count }} different tools kept the flow varied and engaging.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Detailed Metrics -->
+        <div class="bg-white rounded-lg shadow-md p-6 mb-6">
+            <h2 class="text-xl font-bold text-gray-800 mb-4">Detailed Metrics</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <h3 class="text-sm font-semibold text-gray-700 mb-3">Session Information</h3>
+                    <div class="space-y-2 text-sm">
+                        <div class="flex justify-between">
+                            <span class="text-gray-600">Start Time:</span>
+                            <span class="font-medium">
+                                {% if report.session_start_dt %}
+                                    {{ report.session_start_dt|date:"M d, Y H:i" }}
+                                {% elif report.session_start %}
+                                    {{ report.session_start }}
+                                {% else %}
+                                    -
+                                {% endif %}
+                            </span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-600">End Time:</span>
+                            <span class="font-medium">
+                                {% if report.session_end_dt %}
+                                    {{ report.session_end_dt|date:"M d, Y H:i" }}
+                                {% elif report.session_end %}
+                                    {{ report.session_end }}
+                                {% else %}
+                                    -
+                                {% endif %}
+                            </span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-600">Total Duration:</span>
+                            <span class="font-medium">{{ report.duration.formatted }}</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-600">Total Interactions:</span>
+                            <span class="font-medium">{{ report.metrics.total_interactions }}</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div>
+                    <h3 class="text-sm font-semibold text-gray-700 mb-3">AI Assistance</h3>
+                    <div class="space-y-2 text-sm">
+                        <div class="flex justify-between">
+                            <span class="text-gray-600">Suggestions Offered:</span>
+                            <span class="font-medium">{{ report.metrics.suggestions_offered }}</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-600">Suggestions Applied:</span>
+                            <span class="font-medium">{{ report.metrics.suggestions_applied }}</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-600">Acceptance Rate:</span>
+                            <span class="font-medium">{{ report.metrics.acceptance_rate }}%</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-600">Tools Used:</span>
+                            <span class="font-medium">{{ report.metrics.tools_used_count }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Suggestions Offered -->
+        {% if report.suggestions.offered %}
+        <div class="bg-white rounded-lg shadow-md p-6 mb-6">
+            <h2 class="text-xl font-bold text-gray-800 mb-4">Suggestions Offered ({{ report.suggestions.offered|length }})</h2>
+            <div class="space-y-3">
+                {% for suggestion in report.suggestions.offered %}
+                {% with applied_suggestions=report.suggestions.applied %}
+                {% with suggestion_key=suggestion.title|add:"|"|add:suggestion.message %}
+                {% with is_applied=False %}
+                {% for applied in applied_suggestions %}
+                    {% if applied.title == suggestion.title and applied.message == suggestion.message %}
+                        <div class="border border-green-200 rounded-lg p-4 bg-green-50">
+                            <div class="flex items-start justify-between">
+                                <div class="flex-1">
+                                    <h4 class="font-semibold text-gray-800">{{ suggestion.title|default:"Suggestion" }}</h4>
+                                    <p class="text-sm text-gray-600 mt-1">{{ suggestion.message|default:"" }}</p>
+                                    <p class="text-xs text-gray-500 mt-2">
+                                        <i class="fas fa-tag mr-1"></i>Type: {{ suggestion.type|default:"generic" }}
+                                    </p>
+                                </div>
+                                <span class="px-3 py-1 bg-green-100 text-green-700 rounded-full text-xs font-medium">
+                                    <i class="fas fa-check-circle mr-1"></i>Applied
+                                </span>
+                            </div>
+                        </div>
+                        {% with is_applied=True %}{% endwith %}
+                    {% endif %}
+                {% endfor %}
+                {% if not is_applied %}
+                <div class="border border-gray-200 rounded-lg p-4 bg-gray-50">
+                    <div class="flex items-start justify-between">
+                        <div class="flex-1">
+                            <h4 class="font-semibold text-gray-800">{{ suggestion.title|default:"Suggestion" }}</h4>
+                            <p class="text-sm text-gray-600 mt-1">{{ suggestion.message|default:"" }}</p>
+                            <p class="text-xs text-gray-500 mt-2">
+                                <i class="fas fa-tag mr-1"></i>Type: {{ suggestion.type|default:"generic" }}
+                            </p>
+                        </div>
+                        <span class="px-3 py-1 bg-gray-100 text-gray-600 rounded-full text-xs font-medium">
+                            Not Applied
+                        </span>
+                    </div>
+                </div>
+                {% endif %}
+                {% endwith %}
+                {% endwith %}
+                {% endwith %}
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Tools Used -->
+        {% if report.tools_used %}
+        <div class="bg-white rounded-lg shadow-md p-6 mb-6">
+            <h2 class="text-xl font-bold text-gray-800 mb-4">Tools Used</h2>
+            <div class="flex flex-wrap gap-2">
+                {% for tool in report.tools_used %}
+                <span class="px-3 py-1 bg-blue-100 text-blue-700 rounded-full text-sm font-medium">
+                    <i class="fas fa-toolbox mr-1"></i>{{ tool|title }}
+                </span>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Productivity Score Breakdown -->
+        <div class="bg-white rounded-lg shadow-md p-6">
+            <h2 class="text-xl font-bold text-gray-800 mb-4">Productivity Analysis</h2>
+            <div class="space-y-4">
+                <div>
+                    <div class="flex justify-between mb-2">
+                        <span class="text-sm font-medium text-gray-700">Overall Productivity Score</span>
+                        <span class="text-sm font-bold text-gray-800">{{ report.summary.productivity_score }}/100</span>
+                    </div>
+                    <div class="w-full bg-gray-200 rounded-full h-4">
+                        <div class="bg-gradient-to-r from-blue-500 to-green-500 h-4 rounded-full" 
+                             style="width: {{ report.summary.productivity_score }}%"></div>
+                    </div>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-6">
+                    <div class="p-4 bg-blue-50 rounded-lg">
+                        <p class="text-xs text-gray-600 mb-1">Efficiency</p>
+                        <p class="text-lg font-bold text-blue-700">
+                            {% if report.duration.minutes > 0 %}
+                                {{ report.metrics.total_interactions|floatformat:0|add:"0" }}/min
+                            {% else %}
+                                N/A
+                            {% endif %}
+                        </p>
+                    </div>
+                    <div class="p-4 bg-purple-50 rounded-lg">
+                        <p class="text-xs text-gray-600 mb-1">AI Assistance</p>
+                        <p class="text-lg font-bold text-purple-700">{{ report.metrics.acceptance_rate }}%</p>
+                        <p class="text-xs text-gray-500">Acceptance Rate</p>
+                    </div>
+                    <div class="p-4 bg-yellow-50 rounded-lg">
+                        <p class="text-xs text-gray-600 mb-1">Focus</p>
+                        <p class="text-lg font-bold text-yellow-700">
+                            {% if report.duration.minutes > 0 %}
+                                {{ report.metrics.hesitation_count|floatformat:0|add:"0" }}/{{ report.duration.minutes|floatformat:0|add:"0" }}min
+                            {% else %}
+                                {{ report.metrics.hesitation_count }}
+                            {% endif %}
+                        </p>
+                        <p class="text-xs text-gray-500">Hesitations</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+<script>
+    (() => {
+        const ctx = document.getElementById('productivityChart');
+        if (!ctx) return;
+        
+        const dataPoints = {
+            labels: ['Hesitations', 'Suggestions Offered', 'Suggestions Applied', 'Tools Used'],
+            datasets: [{
+                label: 'Workflow Metrics',
+                data: [
+                    {{ report.metrics.hesitation_count|default:0 }},
+                    {{ report.metrics.suggestions_offered|default:0 }},
+                    {{ report.metrics.suggestions_applied|default:0 }},
+                    {{ report.metrics.tools_used_count|default:0 }}
+                ],
+                backgroundColor: [
+                    '#f97316',
+                    '#6366f1',
+                    '#22c55e',
+                    '#0ea5e9'
+                ],
+                borderRadius: 6,
+                borderSkipped: false
+            }]
+        };
+        
+        new Chart(ctx, {
+            type: 'bar',
+            data: dataPoints,
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        backgroundColor: '#1f2937',
+                        bodyFont: { family: 'Inter' }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: { stepSize: 1 }
+                    }
+                }
+            }
+        });
+    })();
+
+    async function downloadReport() {
+        const container = document.getElementById('reportContainer');
+        if (!container) return;
+        if (typeof html2canvas === 'undefined' || !window.jspdf) {
+            alert('Download libraries failed to load. Please refresh and try again.');
+            return;
+        }
+        
+        try {
+            const { jsPDF } = window.jspdf;
+            const canvas = await html2canvas(container, {
+                scale: 2,
+                useCORS: true,
+                backgroundColor: '#f3f4f6',
+                windowWidth: document.body.scrollWidth
+            });
+            
+            const imgData = canvas.toDataURL('image/png');
+            const pdf = new jsPDF('p', 'mm', 'a4');
+            const pdfWidth = pdf.internal.pageSize.getWidth();
+            const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
+            const pageHeight = pdf.internal.pageSize.getHeight();
+            let heightLeft = pdfHeight;
+            let position = 0;
+            
+            pdf.addImage(imgData, 'PNG', 0, position, pdfWidth, pdfHeight);
+            heightLeft -= pageHeight;
+            
+            while (heightLeft > 0) {
+                position = heightLeft - pdfHeight;
+                pdf.addPage();
+                pdf.addImage(imgData, 'PNG', 0, position, pdfWidth, pdfHeight);
+                heightLeft -= pageHeight;
+            }
+            
+            pdf.save(`productivity-report-{{ design.title|slugify }}.pdf`);
+        } catch (error) {
+            console.error('Download failed:', error);
+            alert('Could not generate the PDF. Please try again.');
+        }
+    }
+</script>
+</html>
+
