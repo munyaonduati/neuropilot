@@ -7,6 +7,7 @@ urlpatterns = [
     path('register/', views.register, name='register'),
     path('login/', views.login_view, name='login'),
     path('otp/', views.otp_verify, name='otp_verify'),
+    path('otp/resend/', views.resend_otp, name='resend_otp'),
     path('logout/', views.logout_view, name='logout'),
     
     # Dashboard

@@ -94,7 +94,8 @@ EMAIL_PORT = 587
 EMAIL_USE_TLS = True
 EMAIL_HOST_USER = 'nchnamib@gmail.com'
 EMAIL_HOST_PASSWORD = 'otiskzkrsgkaarlq'  # Use an App Password
-DEFAULT_FROM_EMAIL = 'info@neuropilot.com'  # Default sender email
+# Use the authenticated SMTP account as sender to reduce delivery rejection/spam issues.
+DEFAULT_FROM_EMAIL = EMAIL_HOST_USER
 
 
 # ✅ Default primary key field

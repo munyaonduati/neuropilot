@@ -1,6 +1,7 @@
 from datetime import datetime
 from datetime import datetime
 from django.core.mail import send_mail
+from django.conf import settings
 import random
 import json
 import logging
@@ -20,16 +21,42 @@ from design.models import CognitiveProfile, DesignSession, Design
 logger = logging.getLogger(__name__)
 
 
+def _send_otp_email(request, user, otp):
+    """Send OTP email and fail if delivery attempt fails."""
+    subject = "Your Login OTP"
+    message = (
+        f"Hello {user.username},\n\n"
+        f"Your One-Time Password (OTP) is: {otp}\n\n"
+        "If you didn't request this, please ignore this email."
+    )
+    from_email = settings.DEFAULT_FROM_EMAIL
+    recipient_list = [user.email]
+
+    try:
+        sent_count = send_mail(subject, message, from_email, recipient_list, fail_silently=False)
+        logger.info("OTP email send_mail result=%s to=%s user=%s", sent_count, user.email, user.username)
+        messages.info(request, "An OTP has been sent to your email address.")
+        return True
+    except Exception as e:
+        logger.exception("Error sending OTP email for user %s: %s", user.username, e)
+        messages.error(request, "Error sending OTP. Please try again.")
+        return False
+
+
 def home(request):
     return render(request, 'design/home.html')
 
 
 def register(request):
     if request.method == 'POST':
-        username = request.POST.get('username')
-        email = request.POST.get('email')
+        username = (request.POST.get('username') or '').strip()
+        email = (request.POST.get('email') or '').strip().lower()
         password1 = request.POST.get('password1')
         password2 = request.POST.get('password2')
+
+        if not email:
+            messages.error(request, "Email is required.")
+            return redirect('register')
 
         if password1 != password2:
             messages.error(request, "Passwords do not match.")
@@ -54,23 +81,18 @@ def login_view(request):
         user = authenticate(request, username=username, password=password)
 
         if user is not None:
+            if not user.email:
+                messages.error(request, "This account has no email address. Please contact support or register again.")
+                return redirect('login')
+
             # Generate OTP
             otp = random.randint(100000, 999999)
             request.session['otp'] = otp
             request.session['temp_user_id'] = user.id
+            request.session['otp_email'] = user.email
+            request.session['otp_last_sent_at'] = timezone.now().isoformat()
 
-            # Send OTP to email
-            subject = "Your Login OTP"
-            message = f"Hello {user.username},\n\nYour One-Time Password (OTP) is: {otp}\n\nIf you didn't request this, please ignore this email."
-            from_email = None  # Uses DEFAULT_FROM_EMAIL
-            recipient_list = [user.email]
-
-            try:
-                send_mail(subject, message, from_email, recipient_list)
-                messages.info(request, "An OTP has been sent to your email address.")
-            except Exception as e:
-                print(f"Error sending OTP email: {e}")
-                messages.error(request, "Error sending OTP. Please try again.")
+            if not _send_otp_email(request, user, otp):
                 return redirect('login')
 
             return redirect('otp_verify')
@@ -99,6 +121,8 @@ def otp_verify(request):
             # Clean up session
             request.session.pop('otp', None)
             request.session.pop('temp_user_id', None)
+            request.session.pop('otp_email', None)
+            request.session.pop('otp_last_sent_at', None)
 
             messages.success(request, "OTP verified successfully!")
             
@@ -112,7 +136,49 @@ def otp_verify(request):
         else:
             messages.error(request, "Invalid OTP. Try again.")
 
-    return render(request, 'design/otp.html')
+    return render(request, 'design/otp.html', {'otp_email': request.session.get('otp_email', '')})
+
+
+def resend_otp(request):
+    """Resend OTP with cooldown to prevent spam."""
+    if 'otp' not in request.session or 'temp_user_id' not in request.session:
+        messages.error(request, "Session expired. Please log in again.")
+        return redirect('login')
+
+    user_id = request.session.get('temp_user_id')
+    UserModel = get_user_model()
+    try:
+        user = UserModel.objects.get(id=user_id)
+    except UserModel.DoesNotExist:
+        messages.error(request, "User not found. Please log in again.")
+        return redirect('login')
+
+    if not user.email:
+        messages.error(request, "This account has no email address. Please contact support or register again.")
+        return redirect('login')
+
+    cooldown_seconds = 60
+    last_sent_raw = request.session.get('otp_last_sent_at')
+    if last_sent_raw:
+        last_sent_dt = parse_datetime(last_sent_raw)
+        if last_sent_dt is not None:
+            if timezone.is_naive(last_sent_dt):
+                last_sent_dt = timezone.make_aware(last_sent_dt, timezone.get_current_timezone())
+            elapsed_seconds = (timezone.now() - last_sent_dt).total_seconds()
+            if elapsed_seconds < cooldown_seconds:
+                wait_seconds = int(cooldown_seconds - elapsed_seconds)
+                messages.warning(request, f"Please wait {wait_seconds} seconds before requesting another OTP.")
+                return redirect('otp_verify')
+
+    otp = random.randint(100000, 999999)
+    request.session['otp'] = otp
+    request.session['otp_email'] = user.email
+    request.session['otp_last_sent_at'] = timezone.now().isoformat()
+
+    if _send_otp_email(request, user, otp):
+        messages.success(request, "A new OTP has been sent.")
+
+    return redirect('otp_verify')
 
 
 @login_required(login_url='login')

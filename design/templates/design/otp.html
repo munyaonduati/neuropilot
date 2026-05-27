@@ -77,6 +77,9 @@
         <div class="otp-header p-4 text-center">
             <h1 class="text-xl font-bold mb-1">Verify Your Account</h1>
             <p class="text-sm opacity-90">Enter the 6-digit OTP sent to your email</p>
+            {% if otp_email %}
+                <p class="text-xs opacity-80 mt-1">Sent to: {{ otp_email }}</p>
+            {% endif %}
         </div>
 
         <div class="p-6">
@@ -116,14 +119,14 @@
                 <div class="text-center">
                     <p class="text-sm text-gray-600">
                         Didn't receive the code?
-                        <a href="#" class="text-blue-600 hover:text-blue-800 font-medium">
+                        <a href="{% url 'resend_otp' %}" class="text-blue-600 hover:text-blue-800 font-medium">
                             Resend OTP
                         </a>
                     </p>
                 </div>
                 <div class="text-center">
                     <p class="text-xs text-gray-500">
-                        Code expires in 10 minutes
+                        Code expires in 10 minutes. You can resend every 60 seconds.
                     </p>
                 </div>
             </div>
